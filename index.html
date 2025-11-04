@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIB-4 Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #96CCB1 0%, #36C5F3 100%);
+            color: black;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: black;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+            color: black;
+        }
+
+        .ada-logo {
+            margin-top: 20px;
+        }
+
+        .ada-logo img {
+            height: 50px;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #e0e0e0;
+            background: #fafafa;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 16px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            white-space: nowrap;
+            min-width: 150px;
+        }
+
+        .tab-btn:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: white;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 40px;
+            animation: fadeIn 0.3s;
+            max-height: 800px;
+            overflow-y: auto;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .unit {
+            color: #999;
+            font-size: 13px;
+            min-width: 60px;
+        }
+
+        button.calculate-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        button.calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button.calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+            border-left: 4px solid #666;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-label {
+            color: #666;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .fib4-score {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .risk-level {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .interpretation {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .risk-low {
+            background-color: #e8f5e9;
+            border-left-color: #4caf50;
+            color: #1b5e20;
+        }
+
+        .risk-low .fib4-score {
+            color: #4caf50;
+        }
+
+        .risk-intermediate {
+            background-color: #fff3e0;
+            border-left-color: #ff9800;
+            color: #e65100;
+        }
+
+        .risk-intermediate .fib4-score {
+            color: #ff9800;
+        }
+
+        .risk-high {
+            background-color: #ffebee;
+            border-left-color: #f44336;
+            color: #b71c1c;
+        }
+
+        .risk-high .fib4-score {
+            color: #f44336;
+        }
+
+        .error-message {
+            color: #f44336;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .content-section {
+            line-height: 1.8;
+            color: #555;
+        }
+
+        .content-section h3 {
+            color: #333;
+            margin-top: 20px;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .content-section p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .content-section ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .content-section li {
+            margin-bottom: 8px;
+        }
+
+        .disclaimer {
+            font-size: 12px;
+            color: #999;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            line-height: 1.5;
+        }
+
+        .footer-logos {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            padding: 30px 40px;
+            border-top: 1px solid #e0e0e0;
+            background: #fafafa;
+        }
+
+        .footer-logos img {
+            height: 50px;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>FIB-4 Calculator</h1>
+            <p>Fibrosis-4 Index for Liver Fibrosis Assessment</p>
+            <p style="margin-top: 15px; font-style: italic; font-size: 13px; opacity: 0.95;">Fibrosis-4 index testing appears to be the best initial assessment for metabolic dysfunction–associated liver disease and should be used widely. - <a href="https://diabetesjournals.org/care/article/48/7/1057/160536/Metabolic-Dysfunction-Associated-Steatotic-Liver" target="_blank" style="color: white; text-decoration: underline;"><strong>Diabetes Care 2025 Jul; 48:1057</strong></a></p>
+            <p style="margin-top: 25px; font-size: 14px; font-weight: 500;">Recommend FIB-4 screening as first-line assessment for liver fibrosis in type 2 diabetes and prediabetes patients by:</p>
+            <div class="logos-container" style="margin-top: 20px; display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap;">
+                <img src="ADA_logo.png" alt="ADA Logo" style="height: 40px;">
+                <img src="AASLD_Logo.png" alt="AASLD Logo" style="height: 40px;">
+                <img src="EASL_Logo.png" alt="EASL Logo" style="height: 40px;">
+                <img src="AACE_Logo.png" alt="AACE Logo" style="height: 40px;">
+                <img src="AGA_Logo.png" alt="AGA Logo" style="height: 40px;">
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('calculator')">Calculator</button>
+            <button class="tab-btn" onclick="switchTab('when-to-use')">When to Use</button>
+            <button class="tab-btn" onclick="switchTab('about')">About FIB-4</button>
+            <button class="tab-btn" onclick="switchTab('liposem')">About Liposem</button>
+        </div>
+
+        <!-- Calculator Tab -->
+        <div id="calculator" class="tab-content active">
+            <div class="form-group">
+                <label for="age">Age *</label>
+                <div class="input-wrapper">
+                    <input type="number" id="age" min="0" max="150" step="1" placeholder="Enter age">
+                    <span class="unit">years</span>
+                </div>
+                <div id="ageError" class="error-message"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="ast">AST/SGOT (Aspartate Aminotransferase) *</label>
+                <div class="input-wrapper">
+                    <input type="number" id="ast" min="0" step="0.1" placeholder="Enter AST value">
+                    <span class="unit">U/L</span>
+                </div>
+                <div id="astError" class="error-message"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="alt">ALT/SGPT (Alanine Aminotransferase) *</label>
+                <div class="input-wrapper">
+                    <input type="number" id="alt" min="0" step="0.1" placeholder="Enter ALT value">
+                    <span class="unit">U/L</span>
+                </div>
+                <div id="altError" class="error-message"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="platelets">Platelet Count *</label>
+                <div class="input-wrapper">
+                    <input type="number" id="platelets" min="0" step="0.1" placeholder="Enter platelet count">
+                    <span class="unit">10^9/L</span>
+                </div>
+                <div id="plateletsError" class="error-message"></div>
+            </div>
+
+            <button class="calculate-btn" onclick="calculateFIB4()">Calculate FIB-4</button>
+
+            <div class="result" id="result">
+                <div class="result-label">FIB-4 Score</div>
+                <div class="fib4-score" id="scoreValue">-</div>
+                <div class="risk-level" id="riskLevel">-</div>
+                <div class="interpretation" id="interpretation">-</div>
+            </div>
+
+            <div class="disclaimer">
+                <strong>Disclaimer:</strong> This calculator is for educational and informational purposes only.
+            </div>
+        </div>
+
+        <!-- When to Use Tab -->
+        <div id="when-to-use" class="tab-content">
+            <div class="content-section">
+                <h3>When to Use FIB-4</h3>
+                <p>FIB-4 should be used as Step 1 to screen any adult patient if they are considered "high-risk" for NAFLD/MAFLD and advanced fibrosis.</p>
+                
+                <h3>High-Risk Factors Include:</h3>
+                <ul>
+                    <li>Obesity and/or features of metabolic syndrome.</li>
+                    <li>Prediabetes or Type 2 Diabetes (T2D).</li>
+                    <li>Blood pressure ≥130/85 mmHg or on specific antihypertensive drug treatment</li>
+                    <li>Plasma triglycerides ≥150 mg/dL or on lipid lowering treatment</li>
+                    <li>Plasma HDL-cholesterol ≤40 mg/dL (M) and ≤50 mg/dL (F) or lipid lowering treatment</li>
+                </ul>
+
+                <h3>Age Considerations</h3>
+                <p>FIB-4 is most accurate in patients aged 35-65 years. Use with caution in patients younger than 35 years (may underestimate fibrosis) or older than 65 years (may overestimate fibrosis due to age factor alone). In patients ≥65 years, a FIB-4 score &lt;2.0 effectively excludes advanced fibrosis.</p>
+
+                <h3>Screening Frequency</h3>
+                <p>For low-risk patients (FIB-4 &lt;1.3): Repeat screening every 1-2 years or when clinical status changes. For intermediate-risk patients: Follow-up with transient elastography (VCTE) or other non-invasive markers within 3-6 months.</p>
+            </div>
+        </div>
+
+        <!-- About FIB-4 Tab -->
+        <div id="about" class="tab-content">
+            <div class="content-section">
+                <h3>Major Society Recommendations</h3>
+                <p>All major medical societies (ADA, AASLD, EASL, AACE, AGA) now universally recommend FIB-4 screening as first-line assessment for liver fibrosis in type 2 diabetes and prediabetes patients, with consensus on ≥1.3 threshold requiring secondary evaluation via elastography—representing a paradigm shift from previous recommendations against routine screening to current standard of care for preventing cirrhosis progression.</p>
+
+                <h3>What is FIB-4?</h3>
+                <p>The Fibrosis-4 (FIB-4) Index is a non-invasive scoring system that uses four readily available laboratory parameters to assess the probability of significant liver fibrosis. It was originally developed in 2006 by Sterling et al. for patients with HIV/HCV coinfection and has since been validated across multiple liver disease etiologies.</p>
+
+                <h3>The FIB-4 Formula</h3>
+                <p><strong>FIB-4 = (Age × AST) / (Platelet count × √ALT)</strong></p>
+                <p>This simple calculation incorporates age-related progression, enzyme levels indicating hepatocyte injury, and platelet count as a surrogate marker of portal hypertension.</p>
+
+                <h3>Why These Parameters?</h3>
+                <ul>
+                    <li><strong>Age:</strong> Directly correlates with fibrosis progression, especially in chronic liver disease</li>
+                    <li><strong>AST:</strong> Aspartate aminotransferase reflects hepatocellular injury and inflammation</li>
+                    <li><strong>ALT:</strong> Alanine aminotransferase is more liver-specific and indicates hepatocyte damage</li>
+                    <li><strong>Platelet Count:</strong> Indirectly reflects portal hypertension and synthetic liver dysfunction</li>
+                </ul>
+
+                <h3>Validation Data</h3>
+                <p>In the validation cohort, 87% of patients with FIB-4 values outside the intermediate range (1.45-3.25) were correctly classified, allowing avoidance of unnecessary liver biopsy in 71% of cases with an overall accuracy of 86%.</p>
+            </div>
+        </div>
+
+        <!-- About Liposem Tab -->
+        <div id="liposem" class="tab-content">
+            <div class="content-section">
+                <p>Liposem (Saroglitazar) represents a paradigm shift in metabolic disease management through its unique dual peroxisome proliferator-activated receptor (PPAR) α/γ agonist activity. For prediabetic patients, Liposem (Saroglitazar) addresses the fundamental pathophysiology of disease progression by simultaneously improving insulin sensitivity, correcting lipid abnormalities characteristic of diabetic dyslipidemia, and preventing hepatic steatosis—three interconnected mechanisms that define cardiometabolic risk in this population.</p>
+
+                <h3>Pathophysiologic Rationale for Liposem (Saroglitazar) in Prediabetes</h3>
+                <p><strong>Insulin Resistance as the Core Problem</strong></p>
+                <p>Prediabetes is fundamentally characterized by insulin resistance and impaired β-cell function. Research from the CARRS Study demonstrates that among South Asians with prediabetes, two distinct phenotypes exist: 35.8% present with insulin-resistant phenotype while 64.2% display insulin-deficient phenotype. The insulin-resistant subgroup represents the population most likely to benefit from agents that directly enhance insulin sensitivity.</p>
+                <p>Liposem (Saroglitazar)'s dual PPAR activity produces complementary effects on insulin signaling. The PPAR-α activation enhances hepatic and peripheral fatty acid oxidation, reducing the lipid toxicity that perpetuates insulin resistance, while PPAR-γ activation improves insulin sensitivity in adipose tissue and skeletal muscle. In preclinical hyperinsulinemic-euglycemic clamp studies in Zucker fa/fa rats, Liposem (Saroglitazar) demonstrated a 54-127% increase in glucose infusion rates, indicating substantial improvement in whole-body insulin sensitivity with potent insulin-sensitizing activity.</p>
+
+                <h3>Cardiometabolic Risk Reduction: The Triglyceride-Insulin-Lipid Axis</h3>
+                <p><strong>Magnitude of Lipid Improvement</strong></p>
+                <p>The PRESS XII trial, a 56-week randomized double-blind phase 3 study involving 1,155 type 2 diabetes patients, established Liposem (Saroglitazar)'s efficacy in reducing cardiovascular risk factors. Liposem (Saroglitazar) 4 mg produced statistically significant reductions across the entire lipid spectrum: triglycerides (mean absolute reduction approximately 28-40 mg/dL), LDL cholesterol (reduction of 8-12 mg/dL), and VLDL cholesterol (reduction of 5-8 mg/dL), with concurrent elevation of HDL cholesterol by approximately 2-3 mg/dL.</p>
+                <p>A recent meta-analysis of seven randomized controlled trials involving 1,095 patients demonstrated Liposem (Saroglitazar) 4 mg significantly lowered triglycerides by 51.18 mg/dL (95% CI -66.80 to -35.55, p&lt;0.001) and LDL-cholesterol by 9.15 mg/dL (95% CI -10.52 to -7.77, p&lt;0.001) compared with placebo. Real-world evidence across 18 clinical studies of 5,824 patients with diabetic dyslipidemia showed consistent mean reductions in triglyceride levels ranging from 45% to 62%.</p>
+
+                <h3>Mechanism: PPAR-α Predominance and Lipid Metabolism</h3>
+                <p>Liposem (Saroglitazar) exhibits a 1000-fold selectivity for PPAR-α over PPAR-γ (EC50 values: PPAR-α 0.65 pmol/L vs. PPAR-γ 3 nmol/L). This predominant PPAR-α activation directly increases expression of genes involved in hepatic fatty acid oxidation, including acyl-CoA oxidase (ACO), which increased 2.4-fold in Liposem (Saroglitazar)-treated livers. Simultaneously, apolipoprotein C-III expression decreased 70%, a critical finding because apoC-III inhibits lipoprotein lipase and promotes triglyceride accumulation.</p>
+                <p>In adipose tissue, Liposem (Saroglitazar) upregulates CD36 and lipoprotein lipase, facilitating enhanced lipid uptake and metabolism. Critically, Liposem (Saroglitazar) increases serum adiponectin levels by 62.1% in obesity models—a finding with profound implications for cardiometabolic risk. Adiponectin improves insulin sensitivity through AMP-activated protein kinase (AMPK) activation and reduces vascular inflammation and atherosclerosis progression.</p>
+
+                <h3>Atherogenic Dyslipidemia Reversal</h3>
+                <p>In prediabetic populations with atherogenic dyslipidemia (characterized by elevated triglycerides, elevated small dense LDL particles, and low HDL-C), Liposem (Saroglitazar)'s effects are particularly striking. The TG/HDL-C ratio—a critical marker of atherogenic dyslipidemia—showed a 91% reduction in high-fat diet fed Syrian hamsters treated with Liposem (Saroglitazar) 10 mg/kg. This ratio directly correlates with cardiovascular mortality in prediabetic and diabetic populations.</p>
+
+                <h3>Prevention of NASH: Multifaceted Hepatoprotection</h3>
+                <p><strong>Prevalence and Pathophysiology</strong></p>
+                <p>Non-alcoholic fatty liver disease (NAFLD) affects approximately 25-30% of the general population globally, with dramatically higher prevalence in prediabetic and metabolic syndrome populations. Among prediabetic patients, NAFLD prevalence exceeds 50%, establishing NAFLD as both a manifestation and accelerant of metabolic disease progression. Critically, prediabetic patients with NAFLD have a 2-3 fold accelerated progression to cirrhosis compared to those without liver disease.</p>
+                <p>The pathophysiology of NASH involves three interconnected mechanisms: (1) hepatic steatosis from excess fatty acid uptake and de novo lipogenesis, (2) lipid-induced oxidative stress and unfolded protein response activation, and (3) inflammation and fibrosis driven by TGF-β and pro-inflammatory cytokines.</p>
+
+                <h3>Hepatic Steatosis Reduction</h3>
+                <p>Recent meta-analysis of 14 studies (300 adult patients) demonstrated Liposem (Saroglitazar) significantly reduced liver fat content by 7.5% (95% CI -8.7 to -6.3; p&lt;0.001). Real-world observational studies using transient elastography show Liposem (Saroglitazar)-induced reductions in liver stiffness measurement (LSM) and controlled attenuation parameter (CAP), indicating both reduced steatosis and fibrosis improvement.</p>
+                <p>In a single-center experience of 91 NAFLD patients, Liposem (Saroglitazar) treatment significantly improved shear wave velocity (a fibrosis marker) and serum transaminases after 9 months of therapy. The clinical response rate (defined as LSM improvement &gt;13%) was achieved in 57.2% of patients.</p>
+
+                <h3>Hepatic Enzyme Improvements</h3>
+                <p>Liposem (Saroglitazar)-induced reductions in hepatic transaminases reflect both reduced hepatocyte lipid accumulation and diminished inflammatory activation. The same meta-analysis showing hepatic steatosis reduction documented that Liposem (Saroglitazar) reduced ALT by 28.8 U/L (95% CI -33.4 to -24.2; p&lt;0.001). These ALT reductions correlate directly with histologic improvement in steatosis and inflammation grades.</p>
+
+                <h3>Anti-inflammatory and Anti-fibrotic Mechanisms</h3>
+                <p>Animal studies elucidating mechanistic pathways demonstrate that Liposem (Saroglitazar) ameliorates NASH through downregulation of pro-inflammatory and fibrogenic gene expression. In a diet-induced NASH model, Liposem (Saroglitazar) decreased expression of interleukin-6 (IL-6), tumor necrosis factor-alpha (TNF-α), and transforming growth factor-beta (TGF-β), while simultaneously increasing adiponectin expression. These molecular changes directly correlate with reduced hepatic steatosis, necro-inflammation, and fibrotic lesions on histopathology.</p>
+                <p>Critically, Liposem (Saroglitazar) activates Nrf2 (nuclear factor erythroid 2-related factor 2) pathway signaling while suppressing ERK1/2 signaling, reducing hepatic oxidative stress and reactive oxygen species (ROS) generation—key mechanisms driving progression from simple steatosis to NASH and fibrosis.</p>
+
+                <h3>Fibrosis Prevention</h3>
+                <p>The progression from NAFLD to NASH to cirrhosis involves hepatic stellate cell activation and excessive collagen deposition. Liposem (Saroglitazar)'s anti-fibrotic effects occur through dual mechanisms: (1) reduced hepatic lipid accumulation decreases the lipid-induced activation of stellate cells, and (2) direct inhibition of TGF-β signaling suppresses collagen synthesis. Preclinical data show Liposem (Saroglitazar) normalizes procollagen-1 expression and reduces hepatic fibrosis stage in animal models.</p>
+
+                <h3>Clinical Evidence Integration: PRESS XII Trial Data</h3>
+                <p>The PRESS XII trial established Liposem (Saroglitazar)'s superiority for cardiovascular risk reduction compared to pioglitazone in type 2 diabetes patients on metformin background therapy—findings directly applicable to prediabetic populations given the shared underlying insulin resistance.</p>
+                <p><strong>Glycemic Parameters:</strong> Both Liposem (Saroglitazar) 2 mg and 4 mg demonstrated non-inferiority to pioglitazone 30 mg for HbA1c reduction (mean reductions: -1.38% to -1.47% vs. -1.41% for pioglitazone; p&lt;0.016). Critically, these reductions occurred without the weight gain observed with pioglitazone (mean increases of 0.17-0.41 kg in pioglitazone vs. decreases of -0.22 kg in Liposem (Saroglitazar) 4 mg).</p>
+                <p><strong>Lipid Improvements:</strong> Liposem (Saroglitazar) produced significantly greater reductions in triglycerides, VLDL-C, and non-HDL-C compared to pioglitazone, with improvements sustained through week 56 of the study. These sustained effects are critical for prediabetic patients who require long-term cardiometabolic risk reduction.</p>
+                <p><strong>Safety Profile:</strong> The PRESS XII trial documented Liposem (Saroglitazar)'s excellent safety profile, with predominantly mild-to-moderate adverse events and no serious adverse events related to study drug. Notably, serum creatinine remained stable throughout the 56-week study period, and no cardiac function abnormalities were detected on 2D echocardiography.</p>
+
+                <h3>Comparative Advantage Over Monotherapies</h3>
+                <p><strong>Versus Fibrates Alone</strong></p>
+                <p>While fibrates (fenofibrate) effectively reduce triglycerides, they do not improve insulin sensitivity. Liposem (Saroglitazar), as a dual PPAR agonist, produces both triglyceride reduction comparable to or exceeding fenofibrate AND improves insulin sensitivity through PPAR-γ activation. In Zucker fa/fa rats, fenofibrate (100 mg/kg) achieved 54% TG reduction but failed to increase serum adiponectin or reduce systolic blood pressure, whereas Liposem (Saroglitazar) (4 mg/kg) achieved 80.9% TG reduction with 62.1% increase in adiponectin and 22 mmHg reduction in SBP.</p>
+                <p><strong>Versus Thiazolidinediones Alone</strong></p>
+                <p>Pioglitazone improves insulin sensitivity but produces unfavorable weight gain and fluid retention. Liposem (Saroglitazar) provides comparable insulin sensitization with reduced PPAR-γ-related adverse effects due to its predominant PPAR-α activity. This superior tolerability profile encourages treatment adherence—critical for prevention strategies requiring sustained medication exposure.</p>
+
+                <h3>Specific Application in Prediabetic Populations</h3>
+                <p><strong>Risk Stratification</strong></p>
+                <p>The identification of prediabetic phenotypes (insulin-resistant vs. insulin-deficient) provides crucial treatment guidance. Insulin-resistant prediabetic patients—who comprise approximately one-third of the prediabetic population—represent the ideal candidates for Liposem (Saroglitazar) therapy because they have demonstrable pathophysiology that Liposem (Saroglitazar) directly targets. In this subgroup, Liposem (Saroglitazar) addresses the root cause (insulin resistance) rather than merely adjusting glucose thresholds.</p>
+                <p><strong>Prevention of Progression</strong></p>
+                <p>Prediabetic patients with concurrent metabolic dysfunction-associated fatty liver disease (MASLD), characterized by hepatic steatosis and varying degrees of inflammation, face accelerated diabetes progression. These patients experience compounded insulin resistance from both adipose tissue dysfunction AND hepatic lipid accumulation. Liposem (Saroglitazar) uniquely addresses both compartments, reducing hepatic steatosis while improving peripheral insulin sensitivity—dual actions that should theoretically reduce diabetes progression risk more effectively than agents targeting either pathway alone.</p>
+                <p><strong>Cardiometabolic Prevention</strong></p>
+                <p>Beyond diabetes prevention, prediabetic patients face elevated cardiovascular mortality. The dyslipidemia characteristic of prediabetes—elevated triglycerides, elevated small dense LDL particles, low HDL-C—increases atherosclerotic cardiovascular disease (ASCVD) risk 1.5-2 fold independent of diabetes development. Liposem (Saroglitazar)'s profound triglyceride-lowering effects and reduction of the atherogenic TG/HDL-C ratio provide direct cardiovascular protection. In preclinical models, systolic blood pressure reductions of 22 mmHg accompany Liposem (Saroglitazar) treatment, suggesting additional blood pressure-independent cardioprotective effects.</p>
+
+                <h3>Practical Clinical Implementation</h3>
+                <p><strong>Dosing and Administration</strong></p>
+                <p>The approved dose of Liposem (Saroglitazar) for diabetic dyslipidemia and NASH is 4 mg once daily. Real-world evidence from 5,824 patients demonstrates that 4 mg daily consistently achieves the target efficacy outcomes for both metabolic parameters and hepatic parameters. The once-daily dosing enhances adherence compared to multiple daily doses required by some alternative therapies.</p>
+                <p><strong>Monitoring Parameters</strong></p>
+                <p>For prediabetic patients receiving Liposem (Saroglitazar), baseline assessment should include: fasting plasma glucose, HbA1c, lipid panel (with emphasis on triglycerides), liver function tests (ALT, AST, GGT), and hepatic imaging (transient elastography for LSM/CAP assessment if NAFLD suspected). Repeat monitoring at 12 weeks, then quarterly, with particular attention to ALT trends and HbA1c response.</p>
+                <p><strong>Safety Monitoring</strong></p>
+                <p>Unlike some thiazolidinediones, Liposem (Saroglitazar) does not produce clinically significant weight gain or fluid retention. PPAR-α agonist effects may produce mild transaminase elevation in rodent models, but human experience (particularly in the non-cirrhotic NASH indication where Liposem (Saroglitazar) has received regulatory approval in India) demonstrates excellent hepatic safety. Renal function remains stable throughout treatment courses.</p>
+
+                <h3>Limitations and Considerations</h3>
+                <p>Current evidence base for Liposem (Saroglitazar) in prediabetic populations specifically remains limited—the majority of clinical trials enrolled type 2 diabetes patients. Prospective randomized controlled trials specifically in prediabetic cohorts would strengthen the evidence base, particularly regarding diabetes progression prevention rates and long-term cardiovascular event reduction. However, the mechanistic rationale and pharmacodynamic evidence support extrapolation from type 2 diabetes populations to prediabetic cohorts, given that prediabetes represents the same underlying pathophysiology at an earlier stage.</p>
+
+                <h3>Conclusion</h3>
+                <p>Liposem (Saroglitazar) occupies a unique position in the therapeutic landscape for prediabetic patients with cardiometabolic risk and hepatic involvement. Its dual PPAR-α/γ agonist activity simultaneously addresses insulin resistance (reducing diabetes progression risk), corrects atherogenic dyslipidemia (reducing cardiovascular events), and prevents NASH progression (reducing hepatic complications)—three interconnected manifestations of metabolic dysfunction in prediabetic populations. The sustained improvements in metabolic and hepatic parameters demonstrated across diverse clinical populations, combined with an excellent safety profile, position Liposem (Saroglitazar) as a valuable option for comprehensive cardiometabolic risk reduction in prediabetic patients, particularly those with concurrent NAFLD or hepatic dysfunction. Future prospective trials specifically in prediabetic cohorts would provide additional level-1 evidence supporting this therapeutic approach.</p>
+
+                <h3>Key Evidence Summary:</h3>
+                <ul>
+                    <li><strong>Triglyceride Reduction:</strong> 45-62% across real-world studies; 51.18 mg/dL reduction in meta-analysis</li>
+                    <li><strong>HbA1c Improvement:</strong> 1.4% mean reduction in type 2 diabetes populations</li>
+                    <li><strong>Insulin Sensitivity:</strong> 54-127% improvement in glucose infusion rates (hyperinsulinemic-euglycemic clamp)</li>
+                    <li><strong>Adiponectin Elevation:</strong> 62.1% increase, with corresponding improved insulin sensitivity markers</li>
+                    <li><strong>Hepatic Steatosis:</strong> 7.5% reduction in liver fat content; 57.2% clinical response rate</li>
+                    <li><strong>ALT Reduction:</strong> 28.8 U/L mean reduction indicating hepatocyte protection</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer with Partner Logos -->
+    <div class="footer-logos">
+        <img src="Liposem_Logo.png" alt="Liposem Logo">
+        <img src="Everest_Logo.png" alt="Everest Pharmaceuticals Logo">
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Remove active class from all buttons
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            tabBtns.forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        function calculateFIB4() {
+            // Clear all errors
+            document.getElementById('ageError').textContent = '';
+            document.getElementById('astError').textContent = '';
+            document.getElementById('altError').textContent = '';
+            document.getElementById('plateletsError').textContent = '';
+
+            // Get values
+            const age = parseFloat(document.getElementById('age').value);
+            const ast = parseFloat(document.getElementById('ast').value);
+            const alt = parseFloat(document.getElementById('alt').value);
+            const platelets = parseFloat(document.getElementById('platelets').value);
+
+            // Validate inputs
+            let hasError = false;
+
+            if (isNaN(age) || age < 0 || age > 150) {
+                document.getElementById('ageError').textContent = 'Please enter a valid age (0-150)';
+                hasError = true;
+            }
+
+            if (isNaN(ast) || ast < 0) {
+                document.getElementById('astError').textContent = 'Please enter a valid AST value';
+                hasError = true;
+            }
+
+            if (isNaN(alt) || alt < 0) {
+                document.getElementById('altError').textContent = 'Please enter a valid ALT value';
+                hasError = true;
+            }
+
+            if (isNaN(platelets) || platelets <= 0) {
+                document.getElementById('plateletsError').textContent = 'Please enter a valid platelet count';
+                hasError = true;
+            }
+
+            if (hasError) {
+                document.getElementById('result').classList.remove('show');
+                return;
+            }
+
+            // Calculate FIB-4: (Age × AST) / (Platelet count × √ALT)
+            const fib4 = (age * ast) / (platelets * Math.sqrt(alt));
+
+            // Determine risk category
+            let riskCategory = '';
+            let riskDescription = '';
+            let resultClass = '';
+
+            if (fib4 < 1.3) {
+                riskCategory = 'Low Risk';
+                riskDescription = 'FIB-4 < 1.3: Lower probability of advanced fibrosis. Patients can be monitored every 1 to 2 years.';
+                resultClass = 'risk-low';
+            } else if (fib4 < 2.67) {
+                riskCategory = 'Intermediate Risk';
+                riskDescription = 'FIB-4 1.3-2.67: Intermediate risk for advanced fibrosis. Should be followed by vibration-controlled transient elastography (VCTE) to measure liver stiffness. Specialist referral recommended for those with VCTE results ≥ 8.0 kPa.';
+                resultClass = 'risk-intermediate';
+            } else {
+                riskCategory = 'High Risk';
+                riskDescription = 'FIB-4 ≥ 2.67: High probability of advanced fibrosis. Can be referred directly to hepatologists for further evaluation and management.';
+                resultClass = 'risk-high';
+            }
+
+            // Display results
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = 'result show ' + resultClass;
+            document.getElementById('scoreValue').textContent = fib4.toFixed(2);
+            document.getElementById('riskLevel').textContent = riskCategory;
+            document.getElementById('interpretation').textContent = riskDescription;
+        }
+    </script>
+</body>
+</html>
